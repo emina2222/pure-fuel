@@ -108,35 +108,47 @@
                         </span>
                     </button>
 
-                    <!-- Custom Category Options Menu -->
+                    <!-- Category Dropdown Menu -->
                     <div
                         id="category-dropdown-menu"
                         role="listbox"
                         class="hidden absolute left-0 right-0 mt-1.5 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl z-40 p-1.5 space-y-0.5"
                     >
-                        <!-- Populated dynamically with icons and counts -->
+                        <!-- Dynamically populated categories -->
                     </div>
                 </div>
 
-                <!-- Searchable Food Dropdown / Autocomplete -->
+                <!-- Ingredient Dropdown (Matching Category Selector Style) -->
                 <div class="md:col-span-7 space-y-1.5 relative" id="food-dropdown-wrapper">
-                    <label for="food-search-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Izaberi ili pretraži namirnicu</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input
-                            type="text"
-                            id="food-search-input"
-                            autocomplete="off"
-                            placeholder="Unesite npr. Pileća prsa, Protein graška, Ovsene..."
-                            class="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-10 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
-                        />
-                        <button type="button" id="dropdown-toggle-btn" aria-label="Prikaži listu namirnica" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer">
+                    <label id="food-dropdown-label" class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Izaberi namirnicu</label>
+                    <button
+                        type="button"
+                        id="food-dropdown-btn"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-labelledby="food-dropdown-label"
+                        class="w-full rounded-xl border border-slate-300 bg-white hover:border-emerald-400 hover:bg-slate-50/70 px-3.5 py-2.5 text-left flex items-center justify-between gap-3 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition cursor-pointer"
+                    >
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span id="food-selected-icon-wrap" class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 transition-colors">
+                                <i id="food-selected-icon" class="fa-solid fa-drumstick-bite text-xs"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span id="food-selected-title" class="block text-sm font-bold text-slate-800 truncate">Pileća prsa (grilovana, bez kožice)</span>
+                                <span id="food-selected-subtitle" class="block text-[11px] font-medium text-slate-400 truncate">31.0g proteina • 165 kcal / 100g</span>
+                            </span>
+                        </span>
+                        <span id="food-chevron-wrap" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200">
                             <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </button>
-                    </div>
+                        </span>
+                    </button>
 
                     <!-- Dropdown Results Panel -->
-                    <div id="food-dropdown-list" class="hidden absolute left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-40 divide-y divide-slate-100">
+                    <div
+                        id="food-dropdown-list"
+                        role="listbox"
+                        class="hidden absolute left-0 right-0 mt-1.5 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-xl z-40 p-1.5 space-y-0.5"
+                    >
                         <!-- Dynamically populated items -->
                     </div>
                 </div>
@@ -630,273 +642,29 @@
         const categorySelectedCount = document.getElementById('category-selected-count');
         const categoryChevronWrap = document.getElementById('category-chevron-wrap');
 
-        const foodSearchInput = document.getElementById('food-search-input');
-        const dropdownToggleBtn = document.getElementById('dropdown-toggle-btn');
+        const foodDropdownBtn = document.getElementById('food-dropdown-btn');
+        const foodSelectedIconWrap = document.getElementById('food-selected-icon-wrap');
+        const foodSelectedIcon = document.getElementById('food-selected-icon');
+        const foodSelectedTitle = document.getElementById('food-selected-title');
+        const foodSelectedSubtitle = document.getElementById('food-selected-subtitle');
+        const foodChevronWrap = document.getElementById('food-chevron-wrap');
         const foodDropdownList = document.getElementById('food-dropdown-list');
         const foodDropdownWrapper = document.getElementById('food-dropdown-wrapper');
 
         const selectedFoodCategoryEl = document.getElementById('selected-food-category');
-        const selectedFoodNameEl = document.getElementById('selected-food-name');
-        const calcKcalEl = document.getElementById('calc-kcal');
-        const calcProteinEl = document.getElementById('calc-protein');
-        const calcCarbsEl = document.getElementById('calc-carbs');
-        const calcSugarEl = document.getElementById('calc-sugar');
-        const calcFatEl = document.getElementById('calc-fat');
-        const calcFiberEl = document.getElementById('calc-fiber');
-        const refKcalEl = document.getElementById('ref-kcal');
-        const refProteinEl = document.getElementById('ref-protein');
-        const refCarbsEl = document.getElementById('ref-carbs');
-        const refSugarEl = document.getElementById('ref-sugar');
-        const refFatEl = document.getElementById('ref-fat');
-        const refFiberEl = document.getElementById('ref-fiber');
-
-        const weightInput = document.getElementById('weight-input');
-        const livePortionPreview = document.getElementById('live-portion-preview');
-        const addFoodBtn = document.getElementById('add-food-btn');
 // ... existing code ... -->
-        /**
-         * Update live calorie/macro breakdown cards for the chosen gram weight
-         */
-        function updateLivePortionPreview() {
-            if (!selectedFood) return;
-            const grams = Math.max(0, parseFloat(weightInput.value) || 0);
-            const ratio = grams / 100;
-
-            livePortionPreview.textContent = `Za ${Math.round(grams)}g porciju`;
-            calcKcalEl.textContent = Math.round(selectedFood.kcal * ratio).toLocaleString();
-            calcProteinEl.textContent = (selectedFood.protein * ratio).toFixed(1);
-            calcCarbsEl.textContent = (selectedFood.carbs * ratio).toFixed(1);
-            calcSugarEl.textContent = (selectedFood.sugar * ratio).toFixed(1);
-            calcFatEl.textContent = (selectedFood.fat * ratio).toFixed(1);
-            calcFiberEl.textContent = (selectedFood.fiber * ratio).toFixed(1);
-        }
-
         /**
          * Add current selected food & gram weight to the meal log
          */
         function addFoodToLog() {
             if (!selectedFood) {
                 showToast('Prvo izaberite namirnicu iz padajuće liste.', 'warning');
-                foodSearchInput.focus();
+                foodDropdownBtn.focus();
                 return;
             }
 
             const grams = parseFloat(weightInput.value);
-            if (isNaN(grams) || grams <= 0 || grams > 10000) {
-                showToast('Unesite ispravnu gramažu (između 1g i 10.000g).', 'error');
-                weightInput.focus();
-                return;
-            }
-
-            const newEntry = {
-                entryId: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-                food: { ...selectedFood },
-                grams: Math.round(grams)
-            };
-
-            mealLog.unshift(newEntry);
-            saveMealLog();
-            renderMealLog();
-            showToast(`Dodato: ${Math.round(grams)}g — ${selectedFood.name}`, 'success');
-        }
-
-        /**
-         * Update gram weight of an existing logged item
-         */
-        function updateLogEntryWeight(entryId, newGramsRaw) {
-            const parsed = parseFloat(newGramsRaw);
-            if (isNaN(parsed) || parsed <= 0) return;
-
-            const idx = mealLog.findIndex(item => item.entryId === entryId);
-            if (idx !== -1) {
-                mealLog[idx].grams = Math.round(parsed);
-                saveMealLog();
-                renderMealLog();
-            }
-        }
-
-        /**
-         * Remove a single item from the meal log
-         */
-        function removeLogEntry(entryId) {
-            mealLog = mealLog.filter(item => item.entryId !== entryId);
-            saveMealLog();
-            renderMealLog();
-            showToast('Stavka je uklonjena iz dnevnika.', 'info');
-        }
-
-        /**
-         * Render the meal log table and recalculate daily totals
-         */
-        function renderMealLog() {
-            const count = mealLog.length;
-            const suffix = count === 1 ? 'stavka' : (count >= 2 && count <= 4 ? 'stavke' : 'stavki');
-            logCountBadge.textContent = `${count} ${suffix}`;
-
-            if (count === 0) {
-                emptyLogState.classList.remove('hidden');
-                logTableWrapper.classList.add('hidden');
-                logTableBody.innerHTML = '';
-                updateSummaryCards({ kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0, fiber: 0 });
-                return;
-            }
-
-            emptyLogState.classList.add('hidden');
-            logTableWrapper.classList.remove('hidden');
-
-            const totals = { kcal: 0, protein: 0, carbs: 0, sugar: 0, fat: 0, fiber: 0 };
-
-            logTableBody.innerHTML = mealLog.map(item => {
-                const ratio = item.grams / 100;
-                const kcal = item.food.kcal * ratio;
-                const protein = item.food.protein * ratio;
-                const carbs = item.food.carbs * ratio;
-                const sugar = item.food.sugar * ratio;
-                const fat = item.food.fat * ratio;
-                const fiber = item.food.fiber * ratio;
-
-                totals.kcal += kcal;
-                totals.protein += protein;
-                totals.carbs += carbs;
-                totals.sugar += sugar;
-                totals.fat += fat;
-                totals.fiber += fiber;
-
-                return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3 px-4">
-                            <div class="font-bold text-slate-900 text-sm">${escapeHtml(item.food.name)}</div>
-                            <div class="text-[11px] font-medium text-slate-400">${escapeHtml(item.food.category)}</div>
-                        </td>
-                        <td class="py-3 px-3">
-                            <div class="relative flex items-center w-24">
-                                <input
-                                    type="number"
-                                    min="1"
-                                    max="10000"
-                                    step="1"
-                                    value="${item.grams}"
-                                    data-entry-id="${item.entryId}"
-                                    aria-label="Gramaža za ${escapeHtml(item.food.name)}"
-                                    class="log-weight-input w-full rounded-lg border border-slate-200 bg-white pl-2.5 pr-6 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                />
-                                <span class="absolute right-2 text-[11px] font-semibold text-slate-400 pointer-events-none">g</span>
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${Math.round(kcal)} kcal</td>
-                        <td class="py-3 px-3 text-right font-extrabold text-emerald-700 whitespace-nowrap">${protein.toFixed(1)} g</td>
-                        <td class="py-3 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${carbs.toFixed(1)} g</td>
-                        <td class="py-3 px-3 text-right font-medium text-slate-500 whitespace-nowrap">${sugar.toFixed(1)} g</td>
-                        <td class="py-3 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${fat.toFixed(1)} g</td>
-                        <td class="py-3 px-3 text-right font-medium text-slate-500 whitespace-nowrap">${fiber.toFixed(1)} g</td>
-                        <td class="py-3 px-4 text-center">
-                            <button
-                                type="button"
-                                data-remove-id="${item.entryId}"
-                                aria-label="Ukloni ${escapeHtml(item.food.name)}"
-                                class="remove-log-btn p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                            >
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            updateSummaryCards(totals);
-        }
-
-        /**
-         * Update summary metric cards and macro calorie split bar
-         */
-        function updateSummaryCards(totals) {
-            totalKcalEl.textContent = Math.round(totals.kcal).toLocaleString();
-            totalProteinEl.textContent = totals.protein.toFixed(1);
-            totalCarbsEl.textContent = totals.carbs.toFixed(1);
-            totalSugarEl.textContent = totals.sugar.toFixed(1);
-            totalFatEl.textContent = totals.fat.toFixed(1);
-            totalFiberEl.textContent = totals.fiber.toFixed(1);
-
-            const proteinCals = totals.protein * 4;
-            const carbsCals = totals.carbs * 4;
-            const fatCals = totals.fat * 9;
-            const macroTotalCals = proteinCals + carbsCals + fatCals;
-
-            if (macroTotalCals <= 0) {
-                pctProteinEl.textContent = '0%';
-                pctCarbsEl.textContent = '0%';
-                pctFatEl.textContent = '0%';
-                barProteinEl.style.width = '0%';
-                barCarbsEl.style.width = '0%';
-                barFatEl.style.width = '0%';
-                return;
-            }
-
-            const pPct = Math.round((proteinCals / macroTotalCals) * 100);
-            const cPct = Math.round((carbsCals / macroTotalCals) * 100);
-            const fPct = Math.max(0, 100 - pPct - cPct);
-
-            pctProteinEl.textContent = `${pPct}%`;
-            pctCarbsEl.textContent = `${cPct}%`;
-            pctFatEl.textContent = `${fPct}%`;
-
-            barProteinEl.style.width = `${pPct}%`;
-            barCarbsEl.style.width = `${cPct}%`;
-            barFatEl.style.width = `${fPct}%`;
-        }
-
-        /**
-         * Render custom category dropdown options and selected button state
-         */
-        function renderCategoryDropdown() {
-            const currentVal = categorySelect.value || 'ALL';
-            const activeMeta = CATEGORY_META.find(c => c.value === currentVal) || CATEGORY_META[0];
-            const activeCount = currentVal === 'ALL'
-                ? allFoods.length
-                : allFoods.filter(f => f.category === currentVal).length;
-
-            categorySelectedIconWrap.className = `w-8 h-8 rounded-lg ${activeMeta.bg} ${activeMeta.text} flex items-center justify-center shrink-0 transition-colors`;
-            categorySelectedIcon.className = `fa-solid ${activeMeta.icon} text-xs`;
-            categorySelectedTitle.textContent = activeMeta.label;
-            categorySelectedCount.textContent = `${activeCount} dostupnih namirnica`;
-
-            categoryDropdownMenu.innerHTML = CATEGORY_META.map(cat => {
-                const count = cat.value === 'ALL'
-                    ? allFoods.length
-                    : allFoods.filter(f => f.category === cat.value).length;
-                const isSelected = cat.value === currentVal;
-
-                return `
-                    <button
-                        type="button"
-                        role="option"
-                        aria-selected="${isSelected}"
-                        data-category-value="${escapeHtml(cat.value)}"
-                        class="category-option-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-left transition cursor-pointer ${isSelected ? 'bg-emerald-50/90 text-emerald-950 font-bold' : 'hover:bg-slate-50 text-slate-700 font-medium'}"
-                    >
-                        <span class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-7 h-7 rounded-lg ${cat.bg} ${cat.text} flex items-center justify-center shrink-0">
-                                <i class="fa-solid ${cat.icon} text-xs"></i>
-                            </span>
-                            <span class="text-xs sm:text-sm truncate">${escapeHtml(cat.label)}</span>
-                        </span>
-                        <span class="flex items-center gap-2 shrink-0">
-                            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isSelected ? 'bg-emerald-200/70 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${count}</span>
-                            ${isSelected ? '<i class="fa-solid fa-check text-emerald-600 text-xs"></i>' : ''}
-                        </span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function openCategoryDropdown() {
-            closeFoodDropdown();
-            renderCategoryDropdown();
-            categoryDropdownMenu.classList.remove('hidden');
-            categoryDropdownBtn.setAttribute('aria-expanded', 'true');
-            categoryChevronWrap.classList.add('rotate-180');
-        }
-
+// ... existing code ... -->
         function closeCategoryDropdown() {
             categoryDropdownMenu.classList.add('hidden');
             categoryDropdownBtn.setAttribute('aria-expanded', 'false');
@@ -904,22 +672,19 @@
         }
 
         /**
-         * Render searchable food dropdown list filtered by category and search text
+         * Render ingredient dropdown list filtered by selected category
          */
-        function renderFoodDropdown(filterText = '') {
+        function renderFoodDropdown() {
             const selectedCat = categorySelect.value || 'ALL';
-            const query = filterText.trim().toLowerCase();
 
             const filtered = allFoods.filter(food => {
-                const matchesCat = selectedCat === 'ALL' || food.category === selectedCat;
-                const matchesQuery = !query || food.name.toLowerCase().includes(query) || food.category.toLowerCase().includes(query);
-                return matchesCat && matchesQuery;
+                return selectedCat === 'ALL' || food.category === selectedCat;
             });
 
             if (filtered.length === 0) {
                 foodDropdownList.innerHTML = `
                     <div class="p-4 text-center text-xs text-slate-500">
-                        Nema pronađenih namirnica za zadati filter. Pokušajte drugi pojam ili dodajte prilagođenu namirnicu.
+                        Nema dostupnih namirnica u ovoj kategoriji. Dodajte prilagođenu namirnicu klikom na dugme iznad.
                     </div>
                 `;
                 return;
@@ -927,34 +692,48 @@
 
             foodDropdownList.innerHTML = filtered.map(food => {
                 const isSelected = selectedFood && selectedFood.id === food.id;
+                const catMeta = CATEGORY_META.find(c => c.value === food.category) || CATEGORY_META[0];
                 return `
                     <button
                         type="button"
+                        role="option"
+                        aria-selected="${isSelected}"
                         data-food-id="${escapeHtml(food.id)}"
-                        class="food-option-btn w-full px-4 py-3 text-left hover:bg-emerald-50/70 transition flex items-center justify-between gap-3 cursor-pointer ${isSelected ? 'bg-emerald-50' : ''}"
+                        class="food-option-btn w-full px-3 py-2.5 rounded-xl text-left transition flex items-center justify-between gap-3 cursor-pointer ${isSelected ? 'bg-emerald-50/90 text-emerald-950' : 'hover:bg-slate-50 text-slate-800'}"
                     >
-                        <div class="min-w-0">
-                            <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(food.name)}</div>
-                            <div class="text-[11px] font-medium text-slate-400">${escapeHtml(food.category)}</div>
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg ${catMeta.bg} ${catMeta.text} flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${catMeta.icon} text-xs"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm ${isSelected ? 'font-bold text-emerald-950' : 'font-semibold text-slate-900'} truncate">${escapeHtml(food.name)}</div>
+                                <div class="text-[11px] font-medium text-slate-400 truncate">${escapeHtml(food.category)}</div>
+                            </div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <span class="inline-block text-xs font-extrabold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">${food.protein.toFixed(1)}g P</span>
-                            <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${food.kcal} kcal / 100g</div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right">
+                                <span class="inline-block text-[11px] font-extrabold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md">${food.protein.toFixed(1)}g P</span>
+                                <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${food.kcal} kcal / 100g</div>
+                            </div>
+                            ${isSelected ? '<i class="fa-solid fa-check text-emerald-600 text-xs"></i>' : ''}
                         </div>
                     </button>
                 `;
             }).join('');
         }
 
-        function openFoodDropdown(showAllInCategory = false) {
+        function openFoodDropdown() {
             closeCategoryDropdown();
-            const query = showAllInCategory ? '' : foodSearchInput.value;
-            renderFoodDropdown(query);
+            renderFoodDropdown();
             foodDropdownList.classList.remove('hidden');
+            foodDropdownBtn.setAttribute('aria-expanded', 'true');
+            foodChevronWrap.classList.add('rotate-180');
         }
 
         function closeFoodDropdown() {
             foodDropdownList.classList.add('hidden');
+            foodDropdownBtn.setAttribute('aria-expanded', 'false');
+            foodChevronWrap.classList.remove('rotate-180');
         }
 
         /**
@@ -962,7 +741,13 @@
          */
         function selectFood(food) {
             selectedFood = food;
-            foodSearchInput.value = food.name;
+            const catMeta = CATEGORY_META.find(c => c.value === food.category) || CATEGORY_META[0];
+
+            foodSelectedIconWrap.className = `w-8 h-8 rounded-lg ${catMeta.bg} ${catMeta.text} flex items-center justify-center shrink-0 transition-colors`;
+            foodSelectedIcon.className = `fa-solid ${catMeta.icon} text-xs`;
+            foodSelectedTitle.textContent = food.name;
+            foodSelectedSubtitle.textContent = `${food.protein.toFixed(1)}g proteina • ${food.kcal} kcal / 100g`;
+
             selectedFoodCategoryEl.textContent = food.category;
             selectedFoodNameEl.textContent = food.name;
 
@@ -980,111 +765,7 @@
         /**
          * Check if text contains banned dairy keywords
          */
-        function containsDairy(text) {
-            const lower = text.toLowerCase();
-            return DAIRY_KEYWORDS.some(keyword => {
-                const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                const regex = new RegExp(`(^|[^a-zčćžšđ])${escaped}([^a-zčćžšđ]|$)`, 'i');
-                return regex.test(lower);
-            });
-        }
-
-        /**
-         * Storage persistence helpers
-         */
-        function saveMealLog() {
-            try {
-                localStorage.setItem(STORAGE_LOG_KEY, JSON.stringify(mealLog));
-            } catch (e) {
-                console.error('Greška pri čuvanju dnevnika:', e);
-            }
-        }
-
-        function saveCustomFoods() {
-            try {
-                localStorage.setItem(STORAGE_CUSTOM_FOODS_KEY, JSON.stringify(customFoods));
-            } catch (e) {
-                console.error('Greška pri čuvanju prilagođenih namirnica:', e);
-            }
-        }
-
-        function loadStoredData() {
-            try {
-                const savedCustom = localStorage.getItem(STORAGE_CUSTOM_FOODS_KEY);
-                customFoods = savedCustom ? JSON.parse(savedCustom) : [];
-                if (!Array.isArray(customFoods)) customFoods = [];
-            } catch (e) {
-                customFoods = [];
-            }
-
-            allFoods = [...DEFAULT_FOOD_DATABASE, ...customFoods];
-
-            try {
-                const savedLog = localStorage.getItem(STORAGE_LOG_KEY);
-                mealLog = savedLog ? JSON.parse(savedLog) : [];
-                if (!Array.isArray(mealLog)) mealLog = [];
-            } catch (e) {
-                mealLog = [];
-            }
-        }
-
-        /**
-         * Toast notification helper (replaces alert)
-         */
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-
-            const styles = {
-                success: 'bg-emerald-600 text-white border-emerald-700',
-                error: 'bg-rose-600 text-white border-rose-700',
-                warning: 'bg-amber-500 text-white border-amber-600',
-                info: 'bg-slate-800 text-white border-slate-900'
-            };
-
-            const icons = {
-                success: 'fa-circle-check',
-                error: 'fa-circle-exclamation',
-                warning: 'fa-triangle-exclamation',
-                info: 'fa-circle-info'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-bold transition-all duration-300 ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 2800);
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        /**
-         * Bind all interactive UI event listeners cleanly
-         */
-        function bindEventListeners() {
-            // 1. Category Dropdown Toggle & Selection
-            categoryDropdownBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const isHidden = categoryDropdownMenu.classList.contains('hidden');
-                if (isHidden) {
-                    openCategoryDropdown();
-                } else {
-                    closeCategoryDropdown();
-                }
-            });
-
+// ... existing code ... -->
             categoryDropdownMenu.addEventListener('click', (e) => {
                 const optionBtn = e.target.closest('.category-option-btn');
                 if (!optionBtn) return;
@@ -1092,26 +773,15 @@
                 categorySelect.value = val;
                 renderCategoryDropdown();
                 closeCategoryDropdown();
-                foodSearchInput.value = '';
-                openFoodDropdown(true);
+                openFoodDropdown();
             });
 
-            // 2. Searchable Food Dropdown Input & Toggle
-            foodSearchInput.addEventListener('focus', () => {
-                const isSelectedText = selectedFood && foodSearchInput.value.trim() === selectedFood.name;
-                openFoodDropdown(isSelectedText);
-            });
-
-            foodSearchInput.addEventListener('input', () => {
-                openFoodDropdown(false);
-            });
-
-            dropdownToggleBtn.addEventListener('click', (e) => {
+            // 2. Ingredient Dropdown Button & Selection
+            foodDropdownBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const isHidden = foodDropdownList.classList.contains('hidden');
                 if (isHidden) {
-                    openFoodDropdown(true);
-                    foodSearchInput.focus();
+                    openFoodDropdown();
                 } else {
                     closeFoodDropdown();
                 }
@@ -1137,20 +807,24 @@
                 }
             });
 
-            // 3. Gram Weight Input & Quick Increment Buttons
-            weightInput.addEventListener('input', updateLivePortionPreview);
-            weightInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addFoodToLog();
+            // Close dropdowns & modals on Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeCategoryDropdown();
+                    closeFoodDropdown();
+                    closeCustomModal();
+                    resetConfirmModal.classList.add('hidden');
                 }
             });
 
-            document.querySelectorAll('.quick-gram-btn').forEach(btn => {
+            // 3. Gram Weight Input & Quick Buttons
+            weightInput.addEventListener('input', updateLivePortionPreview);
+
+            quickGramBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const addGrams = parseFloat(btn.getAttribute('data-add-grams')) || 0;
-                    const current = Math.max(0, parseFloat(weightInput.value) || 0);
-                    weightInput.value = Math.round(current + addGrams);
+                    const addAmount = parseFloat(btn.getAttribute('data-add-grams')) || 0;
+                    const current = parseFloat(weightInput.value) || 0;
+                    weightInput.value = Math.min(5000, Math.round(current + addAmount));
                     updateLivePortionPreview();
                 });
             });
@@ -1158,7 +832,7 @@
             // 4. Add Food to Diary Button
             addFoodBtn.addEventListener('click', addFoodToLog);
 
-            // 5. Meal Diary Table Delegation (Inline Weight Edit & Delete Row)
+            // 5. Meal Log Inline Weight Edits & Delete Row
             logTableBody.addEventListener('change', (e) => {
                 const input = e.target.closest('.log-weight-input');
                 if (!input) return;
@@ -1167,18 +841,13 @@
             });
 
             logTableBody.addEventListener('click', (e) => {
-                const removeBtn = e.target.closest('.remove-log-btn');
-                if (!removeBtn) return;
-                const entryId = removeBtn.getAttribute('data-remove-id');
+                const deleteBtn = e.target.closest('.delete-log-btn');
+                if (!deleteBtn) return;
+                const entryId = deleteBtn.getAttribute('data-entry-id');
                 removeLogEntry(entryId);
             });
 
-            // 6. Reset Log Modal Controls
-            const resetLogBtn = document.getElementById('reset-log-btn');
-            const resetConfirmModal = document.getElementById('reset-confirm-modal');
-            const cancelResetBtn = document.getElementById('cancel-reset-btn');
-            const confirmResetBtn = document.getElementById('confirm-reset-btn');
-
+            // 6. Reset Diary Modal & Controls
             resetLogBtn.addEventListener('click', () => {
                 if (mealLog.length === 0) {
                     showToast('Dnevnik obroka je već prazan.', 'info');
@@ -1205,104 +874,66 @@
                 }
             });
 
-            // 7. Custom Dairy-Free Food Modal Controls
-            const customModal = document.getElementById('custom-food-modal');
-            const toggleCustomBtn = document.getElementById('toggle-custom-modal-btn');
-            const closeCustomBtn = document.getElementById('close-custom-modal-btn');
-            const cancelCustomBtn = document.getElementById('cancel-custom-modal-btn');
-            const customForm = document.getElementById('custom-food-form');
-            const dairyWarning = document.getElementById('custom-dairy-warning');
+            // 7. Custom Dairy-Free Food Modal & Form
+            toggleCustomModalBtn.addEventListener('click', openCustomModal);
+            closeCustomModalBtn.addEventListener('click', closeCustomModal);
+            cancelCustomModalBtn.addEventListener('click', closeCustomModal);
 
-            const openCustomModal = () => {
-                dairyWarning.classList.add('hidden');
-                customForm.reset();
-                document.getElementById('custom-sugar').value = '0';
-                document.getElementById('custom-fiber').value = '0';
-                customModal.classList.remove('hidden');
-                document.getElementById('custom-name').focus();
-            };
-
-            const closeCustomModal = () => {
-                customModal.classList.add('hidden');
-            };
-
-            toggleCustomBtn.addEventListener('click', openCustomModal);
-            closeCustomBtn.addEventListener('click', closeCustomModal);
-            cancelCustomBtn.addEventListener('click', closeCustomModal);
-            customModal.addEventListener('click', (e) => {
-                if (e.target === customModal) closeCustomModal();
+            customFoodModal.addEventListener('click', (e) => {
+                if (e.target === customFoodModal) {
+                    closeCustomModal();
+                }
             });
 
-            customForm.addEventListener('submit', (e) => {
+            customFoodForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const name = document.getElementById('custom-name').value.trim();
-                if (!name) return;
+                const name = customNameInput.value.trim();
+                const kcal = parseFloat(customKcalInput.value);
+                const protein = parseFloat(customProteinInput.value);
+                const carbs = parseFloat(customCarbsInput.value);
+                const sugar = parseFloat(customSugarInput.value) || 0;
+                const fat = parseFloat(customFatInput.value);
+                const fiber = parseFloat(customFiberInput.value) || 0;
 
-                if (containsDairy(name)) {
-                    dairyWarning.classList.remove('hidden');
+                if (!name) {
+                    showToast('Unesite naziv namirnice.', 'warning');
                     return;
                 }
 
-                dairyWarning.classList.add('hidden');
+                if (containsDairy(name)) {
+                    customDairyWarning.classList.remove('hidden');
+                    showToast('Mlečni proizvodi nisu dozvoljeni u bazi.', 'error');
+                    return;
+                }
+
+                customDairyWarning.classList.add('hidden');
 
                 const newFood = {
-                    id: 'custom_' + Date.now(),
+                    id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                     name,
                     category: 'Prilagođene namirnice',
-                    kcal: Math.max(0, parseFloat(document.getElementById('custom-kcal').value) || 0),
-                    protein: Math.max(0, parseFloat(document.getElementById('custom-protein').value) || 0),
-                    carbs: Math.max(0, parseFloat(document.getElementById('custom-carbs').value) || 0),
-                    sugar: Math.max(0, parseFloat(document.getElementById('custom-sugar').value) || 0),
-                    fat: Math.max(0, parseFloat(document.getElementById('custom-fat').value) || 0),
-                    fiber: Math.max(0, parseFloat(document.getElementById('custom-fiber').value) || 0)
+                    kcal: Math.max(0, kcal),
+                    protein: Math.max(0, protein),
+                    carbs: Math.max(0, carbs),
+                    sugar: Math.max(0, sugar),
+                    fat: Math.max(0, fat),
+                    fiber: Math.max(0, fiber)
                 };
 
                 customFoods.push(newFood);
-                allFoods = [...DEFAULT_FOOD_DATABASE, ...customFoods];
                 saveCustomFoods();
+                refreshAllFoods();
+
+                categorySelect.value = 'ALL';
                 renderCategoryDropdown();
                 selectFood(newFood);
                 closeCustomModal();
-                showToast(`Sačuvana prilagođena namirnica: ${newFood.name}`, 'success');
+                showToast(`Sačuvana namirnica: "${newFood.name}".`, 'success');
             });
         }
 
-        // Additional DOM references for totals & log table
-        const logCountBadge = document.getElementById('log-count-badge');
-        const emptyLogState = document.getElementById('empty-log-state');
-        const logTableWrapper = document.getElementById('log-table-wrapper');
-        const logTableBody = document.getElementById('log-table-body');
-
-        const totalKcalEl = document.getElementById('total-kcal');
-        const totalProteinEl = document.getElementById('total-protein');
-        const totalCarbsEl = document.getElementById('total-carbs');
-        const totalSugarEl = document.getElementById('total-sugar');
-        const totalFatEl = document.getElementById('total-fat');
-        const totalFiberEl = document.getElementById('total-fiber');
-
-        const pctProteinEl = document.getElementById('pct-protein');
-        const pctCarbsEl = document.getElementById('pct-carbs');
-        const pctFatEl = document.getElementById('pct-fat');
-        const barProteinEl = document.getElementById('bar-protein');
-        const barCarbsEl = document.getElementById('bar-carbs');
-        const barFatEl = document.getElementById('bar-fat');
-
-        // Initialize application
-        function initApp() {
-            loadStoredData();
-            renderCategoryDropdown();
-            if (allFoods.length > 0) {
-                selectFood(allFoods[0]);
-            }
-            renderMealLog();
-            bindEventListeners();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
+        // Start application on window load
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
