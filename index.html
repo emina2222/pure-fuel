@@ -183,7 +183,7 @@
             <div id="selected-food-card" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3.5">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                        <span id="selected-food-category" class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md mb-1">Posno meso i živina</span>
+                        <span id="selected-food-category" class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-md mb-1">Meso i živina</span>
                         <h3 id="selected-food-name" class="text-base sm:text-lg font-extrabold text-slate-900">Pileća prsa (grilovana, bez kožice)</h3>
                     </div>
                     <span id="live-portion-preview" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-2xs">Za 150g porciju</span>
@@ -523,14 +523,14 @@
          * Sve nutritivne vrednosti su izražene na 100g namirnice.
          */
         const DEFAULT_FOOD_DATABASE = [
-            // Posno meso i živina
-            { id: 'chicken-breast', name: 'Pileća prsa (grilovana, bez kožice)', category: 'Posno meso i živina', kcal: 165, protein: 31.0, carbs: 0.0, sugar: 0.0, fat: 3.6, fiber: 0.0 },
-            { id: 'chicken-thigh', name: 'Pileći batak / karabatak (pečeni, bez kožice)', category: 'Posno meso i živina', kcal: 179, protein: 24.8, carbs: 0.0, sugar: 0.0, fat: 8.2, fiber: 0.0 },
-            { id: 'turkey-breast', name: 'Ćureća prsa (pečena, bez kožice)', category: 'Posno meso i živina', kcal: 135, protein: 30.1, carbs: 0.0, sugar: 0.0, fat: 1.0, fiber: 0.0 },
-            { id: 'ground-turkey-93', name: 'Mlevena ćuretina 93/7 (termički obrađena)', category: 'Posno meso i živina', kcal: 176, protein: 27.4, carbs: 0.0, sugar: 0.0, fat: 7.0, fiber: 0.0 },
-            { id: 'ground-beef-95', name: 'Posna junetina (95/5, termički obrađena)', category: 'Posno meso i živina', kcal: 171, protein: 27.5, carbs: 0.0, sugar: 0.0, fat: 6.0, fiber: 0.0 },
-            { id: 'sirloin-steak', name: 'Juneći ramstek / biftek (grilovani, posni)', category: 'Posno meso i živina', kcal: 183, protein: 27.4, carbs: 0.0, sugar: 0.0, fat: 7.5, fiber: 0.0 },
-            { id: 'pork-tenderloin', name: 'Svinjski file / ribić (pečeni, posni)', category: 'Posno meso i živina', kcal: 143, protein: 26.2, carbs: 0.0, sugar: 0.0, fat: 3.5, fiber: 0.0 },
+            // Meso i živina
+            { id: 'chicken-breast', name: 'Pileća prsa (grilovana, bez kožice)', category: 'Meso i živina', kcal: 165, protein: 31.0, carbs: 0.0, sugar: 0.0, fat: 3.6, fiber: 0.0 },
+            { id: 'chicken-thigh', name: 'Pileći batak / karabatak (pečeni, bez kožice)', category: 'Meso i živina', kcal: 179, protein: 24.8, carbs: 0.0, sugar: 0.0, fat: 8.2, fiber: 0.0 },
+            { id: 'turkey-breast', name: 'Ćureća prsa (pečena, bez kožice)', category: 'Meso i živina', kcal: 135, protein: 30.1, carbs: 0.0, sugar: 0.0, fat: 1.0, fiber: 0.0 },
+            { id: 'ground-turkey-93', name: 'Mlevena ćuretina 93/7 (termički obrađena)', category: 'Meso i živina', kcal: 176, protein: 27.4, carbs: 0.0, sugar: 0.0, fat: 7.0, fiber: 0.0 },
+            { id: 'ground-beef-95', name: 'Mlevena junetina (95/5, termički obrađena)', category: 'Meso i živina', kcal: 171, protein: 27.5, carbs: 0.0, sugar: 0.0, fat: 6.0, fiber: 0.0 },
+            { id: 'sirloin-steak', name: 'Juneći ramstek / biftek (grilovani)', category: 'Meso i živina', kcal: 183, protein: 27.4, carbs: 0.0, sugar: 0.0, fat: 7.5, fiber: 0.0 },
+            { id: 'pork-tenderloin', name: 'Svinjski file / ribić (pečeni)', category: 'Meso i živina', kcal: 143, protein: 26.2, carbs: 0.0, sugar: 0.0, fat: 3.5, fiber: 0.0 },
 
             // Riba i morski plodovi
             { id: 'salmon-atlantic', name: 'Losos (filet, pečeni)', category: 'Riba i morski plodovi', kcal: 206, protein: 22.1, carbs: 0.0, sugar: 0.0, fat: 12.4, fiber: 0.0 },
@@ -598,7 +598,7 @@
         // Konfiguracija kategorija sa ikonicama i bojama za unapređeni padajući meni
         const CATEGORY_META = [
             { value: 'ALL', label: 'Sve kategorije (bez mlečnih proizvoda)', icon: 'fa-layer-group', bg: 'bg-emerald-100', text: 'text-emerald-700' },
-            { value: 'Posno meso i živina', label: 'Posno meso i živina', icon: 'fa-drumstick-bite', bg: 'bg-rose-100', text: 'text-rose-700' },
+            { value: 'Meso i živina', label: 'Meso i živina', icon: 'fa-drumstick-bite', bg: 'bg-rose-100', text: 'text-rose-700' },
             { value: 'Riba i morski plodovi', label: 'Riba i morski plodovi', icon: 'fa-fish', bg: 'bg-sky-100', text: 'text-sky-700' },
             { value: 'Jaja i belanca', label: 'Jaja i belanca', icon: 'fa-egg', bg: 'bg-amber-100', text: 'text-amber-700' },
             { value: 'Biljni proteini', label: 'Biljni proteini', icon: 'fa-seedling', bg: 'bg-lime-100', text: 'text-lime-700' },
