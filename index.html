@@ -652,19 +652,227 @@
         const foodDropdownWrapper = document.getElementById('food-dropdown-wrapper');
 
         const selectedFoodCategoryEl = document.getElementById('selected-food-category');
-// ... existing code ... -->
+        const selectedFoodNameEl = document.getElementById('selected-food-name');
+        const livePortionPreview = document.getElementById('live-portion-preview');
+
+        const calcKcalEl = document.getElementById('calc-kcal');
+        const calcProteinEl = document.getElementById('calc-protein');
+        const calcCarbsEl = document.getElementById('calc-carbs');
+        const calcSugarEl = document.getElementById('calc-sugar');
+        const calcFatEl = document.getElementById('calc-fat');
+        const calcFiberEl = document.getElementById('calc-fiber');
+
+        const refKcalEl = document.getElementById('ref-kcal');
+        const refProteinEl = document.getElementById('ref-protein');
+        const refCarbsEl = document.getElementById('ref-carbs');
+        const refSugarEl = document.getElementById('ref-sugar');
+        const refFatEl = document.getElementById('ref-fat');
+        const refFiberEl = document.getElementById('ref-fiber');
+
+        const weightInput = document.getElementById('weight-input');
+        const quickGramBtns = document.querySelectorAll('.quick-gram-btn');
+        const addFoodBtn = document.getElementById('add-food-btn');
+
+        const totalKcalEl = document.getElementById('total-kcal');
+        const totalProteinEl = document.getElementById('total-protein');
+        const totalCarbsEl = document.getElementById('total-carbs');
+        const totalSugarEl = document.getElementById('total-sugar');
+        const totalFatEl = document.getElementById('total-fat');
+        const totalFiberEl = document.getElementById('total-fiber');
+
+        const pctProteinEl = document.getElementById('pct-protein');
+        const pctCarbsEl = document.getElementById('pct-carbs');
+        const pctFatEl = document.getElementById('pct-fat');
+        const barProteinEl = document.getElementById('bar-protein');
+        const barCarbsEl = document.getElementById('bar-carbs');
+        const barFatEl = document.getElementById('bar-fat');
+
+        const logCountBadge = document.getElementById('log-count-badge');
+        const emptyLogState = document.getElementById('empty-log-state');
+        const logTableWrapper = document.getElementById('log-table-wrapper');
+        const logTableBody = document.getElementById('log-table-body');
+        const resetLogBtn = document.getElementById('reset-log-btn');
+
+        const toggleCustomModalBtn = document.getElementById('toggle-custom-modal-btn');
+        const customFoodModal = document.getElementById('custom-food-modal');
+        const closeCustomModalBtn = document.getElementById('close-custom-modal-btn');
+        const cancelCustomModalBtn = document.getElementById('cancel-custom-modal-btn');
+        const customFoodForm = document.getElementById('custom-food-form');
+        const customNameInput = document.getElementById('custom-name');
+        const customKcalInput = document.getElementById('custom-kcal');
+        const customProteinInput = document.getElementById('custom-protein');
+        const customCarbsInput = document.getElementById('custom-carbs');
+        const customSugarInput = document.getElementById('custom-sugar');
+        const customFatInput = document.getElementById('custom-fat');
+        const customFiberInput = document.getElementById('custom-fiber');
+        const customDairyWarning = document.getElementById('custom-dairy-warning');
+
+        const resetConfirmModal = document.getElementById('reset-confirm-modal');
+        const cancelResetBtn = document.getElementById('cancel-reset-btn');
+        const confirmResetBtn = document.getElementById('confirm-reset-btn');
+        const toastContainer = document.getElementById('toast-container');
+
         /**
-         * Add current selected food & gram weight to the meal log
+         * Escape HTML entities to prevent XSS
          */
-        function addFoodToLog() {
-            if (!selectedFood) {
-                showToast('Prvo izaberite namirnicu iz padajuće liste.', 'warning');
-                foodDropdownBtn.focus();
-                return;
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * Show a non-blocking toast message
+         */
+        function showToast(message, type = 'success') {
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        /**
+         * Format Serbian plural for logged item count
+         */
+        function formatItemCountSr(count) {
+            if (count === 1) return '1 stavka';
+            if (count >= 2 && count <= 4) return `${count} stavke`;
+            return `${count} stavki`;
+        }
+
+        /**
+         * Load and save custom foods & meal log in localStorage
+         */
+        function loadStorage() {
+            try {
+                const rawCustom = localStorage.getItem(STORAGE_CUSTOM_FOODS_KEY);
+                customFoods = rawCustom ? JSON.parse(rawCustom) : [];
+                if (!Array.isArray(customFoods)) customFoods = [];
+            } catch (e) {
+                customFoods = [];
             }
 
-            const grams = parseFloat(weightInput.value);
-// ... existing code ... -->
+            try {
+                const rawLog = localStorage.getItem(STORAGE_LOG_KEY);
+                mealLog = rawLog ? JSON.parse(rawLog) : [];
+                if (!Array.isArray(mealLog)) mealLog = [];
+            } catch (e) {
+                mealLog = [];
+            }
+        }
+
+        function saveCustomFoods() {
+            try {
+                localStorage.setItem(STORAGE_CUSTOM_FOODS_KEY, JSON.stringify(customFoods));
+            } catch (e) {
+                showToast('Nije moguće sačuvati prilagođenu namirnicu u pregledaču.', 'error');
+            }
+        }
+
+        function saveMealLog() {
+            try {
+                localStorage.setItem(STORAGE_LOG_KEY, JSON.stringify(mealLog));
+            } catch (e) {
+                showToast('Nije moguće sačuvati dnevnik obroka u pregledaču.', 'error');
+            }
+        }
+
+        function refreshAllFoods() {
+            allFoods = [...DEFAULT_FOOD_DATABASE, ...customFoods];
+        }
+
+        /**
+         * Update live macro preview cards for selected food and entered gram weight
+         */
+        function updateLivePortionPreview() {
+            if (!selectedFood) return;
+            const rawGrams = parseFloat(weightInput.value);
+            const grams = !isNaN(rawGrams) && rawGrams > 0 ? rawGrams : 0;
+            const ratio = grams / 100;
+
+            livePortionPreview.textContent = `Za ${Math.round(grams)}g porciju`;
+            calcKcalEl.textContent = Math.round(selectedFood.kcal * ratio);
+            calcProteinEl.textContent = (selectedFood.protein * ratio).toFixed(1);
+            calcCarbsEl.textContent = (selectedFood.carbs * ratio).toFixed(1);
+            calcSugarEl.textContent = (selectedFood.sugar * ratio).toFixed(1);
+            calcFatEl.textContent = (selectedFood.fat * ratio).toFixed(1);
+            calcFiberEl.textContent = (selectedFood.fiber * ratio).toFixed(1);
+        }
+
+        /**
+         * Render custom category dropdown options and active button display
+         */
+        function renderCategoryDropdown() {
+            const activeVal = categorySelect.value || 'ALL';
+            const activeMeta = CATEGORY_META.find(c => c.value === activeVal) || CATEGORY_META[0];
+            const activeCount = activeVal === 'ALL'
+                ? allFoods.length
+                : allFoods.filter(f => f.category === activeVal).length;
+
+            categorySelectedIconWrap.className = `w-8 h-8 rounded-lg ${activeMeta.bg} ${activeMeta.text} flex items-center justify-center shrink-0 transition-colors`;
+            categorySelectedIcon.className = `fa-solid ${activeMeta.icon} text-xs`;
+            categorySelectedTitle.textContent = activeMeta.label;
+            categorySelectedCount.textContent = `${activeCount} dostupnih namirnica`;
+
+            categoryDropdownMenu.innerHTML = CATEGORY_META.map(cat => {
+                const count = cat.value === 'ALL'
+                    ? allFoods.length
+                    : allFoods.filter(f => f.category === cat.value).length;
+                const isSelected = cat.value === activeVal;
+
+                return `
+                    <button
+                        type="button"
+                        role="option"
+                        aria-selected="${isSelected}"
+                        data-category-value="${escapeHtml(cat.value)}"
+                        class="category-option-btn w-full px-3 py-2.5 rounded-xl text-left transition flex items-center justify-between gap-3 cursor-pointer ${isSelected ? 'bg-emerald-50/90 text-emerald-950' : 'hover:bg-slate-50 text-slate-800'}"
+                    >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg ${cat.bg} ${cat.text} flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${cat.icon} text-xs"></i>
+                            </span>
+                            <span class="text-xs sm:text-sm ${isSelected ? 'font-bold text-emerald-950' : 'font-semibold text-slate-800'} truncate">${escapeHtml(cat.label)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isSelected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${count}</span>
+                            ${isSelected ? '<i class="fa-solid fa-check text-emerald-600 text-xs"></i>' : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openCategoryDropdown() {
+            closeFoodDropdown();
+            renderCategoryDropdown();
+            categoryDropdownMenu.classList.remove('hidden');
+            categoryDropdownBtn.setAttribute('aria-expanded', 'true');
+            categoryChevronWrap.classList.add('rotate-180');
+        }
+
         function closeCategoryDropdown() {
             categoryDropdownMenu.classList.add('hidden');
             categoryDropdownBtn.setAttribute('aria-expanded', 'false');
@@ -765,14 +973,259 @@
         /**
          * Check if text contains banned dairy keywords
          */
-// ... existing code ... -->
+        function containsDairy(text) {
+            const normalized = String(text).toLowerCase().trim();
+            return DAIRY_KEYWORDS.some(keyword => normalized.includes(keyword));
+        }
+
+        /**
+         * Add current selected food & gram weight to the meal log
+         */
+        function addFoodToLog() {
+            if (!selectedFood) {
+                showToast('Prvo izaberite namirnicu iz padajuće liste.', 'warning');
+                foodDropdownBtn.focus();
+                return;
+            }
+
+            const grams = parseFloat(weightInput.value);
+            if (isNaN(grams) || grams <= 0) {
+                showToast('Unesite ispravnu gramažu veću od 0g.', 'warning');
+                weightInput.focus();
+                return;
+            }
+
+            const entry = {
+                entryId: 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                foodId: selectedFood.id,
+                name: selectedFood.name,
+                category: selectedFood.category,
+                grams: Math.round(grams),
+                per100: {
+                    kcal: selectedFood.kcal,
+                    protein: selectedFood.protein,
+                    carbs: selectedFood.carbs,
+                    sugar: selectedFood.sugar,
+                    fat: selectedFood.fat,
+                    fiber: selectedFood.fiber
+                }
+            };
+
+            mealLog.push(entry);
+            saveMealLog();
+            renderMealLog();
+            showToast(`Dodato: ${entry.grams}g (${entry.name}) u dnevnik.`, 'success');
+        }
+
+        /**
+         * Update weight inline inside the diary table
+         */
+        function updateLogEntryWeight(entryId, newGramsRaw) {
+            const grams = parseFloat(newGramsRaw);
+            if (isNaN(grams) || grams <= 0) {
+                showToast('Gramaža mora biti veća od 0g.', 'warning');
+                renderMealLog();
+                return;
+            }
+
+            const target = mealLog.find(item => item.entryId === entryId);
+            if (!target) return;
+
+            target.grams = Math.round(grams);
+            saveMealLog();
+            renderMealLog();
+        }
+
+        /**
+         * Remove a single item from the meal log
+         */
+        function removeLogEntry(entryId) {
+            mealLog = mealLog.filter(item => item.entryId !== entryId);
+            saveMealLog();
+            renderMealLog();
+            showToast('Stavka je uklonjena iz dnevnika.', 'info');
+        }
+
+        /**
+         * Update summary cards and macro calorie split bar
+         */
+        function updateSummaryCards(totals) {
+            totalKcalEl.textContent = Math.round(totals.kcal);
+            totalProteinEl.textContent = totals.protein.toFixed(1);
+            totalCarbsEl.textContent = totals.carbs.toFixed(1);
+            totalSugarEl.textContent = totals.sugar.toFixed(1);
+            totalFatEl.textContent = totals.fat.toFixed(1);
+            totalFiberEl.textContent = totals.fiber.toFixed(1);
+
+            const proteinCals = totals.protein * 4;
+            const carbCals = totals.carbs * 4;
+            const fatCals = totals.fat * 9;
+            const macroTotalCals = proteinCals + carbCals + fatCals;
+
+            if (macroTotalCals > 0) {
+                const pPct = Math.round((proteinCals / macroTotalCals) * 100);
+                const cPct = Math.round((carbCals / macroTotalCals) * 100);
+                const fPct = Math.max(0, 100 - pPct - cPct);
+
+                pctProteinEl.textContent = `${pPct}%`;
+                pctCarbsEl.textContent = `${cPct}%`;
+                pctFatEl.textContent = `${fPct}%`;
+
+                barProteinEl.style.width = `${pPct}%`;
+                barCarbsEl.style.width = `${cPct}%`;
+                barFatEl.style.width = `${fPct}%`;
+            } else {
+                pctProteinEl.textContent = '0%';
+                pctCarbsEl.textContent = '0%';
+                pctFatEl.textContent = '0%';
+
+                barProteinEl.style.width = '0%';
+                barCarbsEl.style.width = '0%';
+                barFatEl.style.width = '0%';
+            }
+        }
+
+        /**
+         * Render the diary table and recalculate daily totals
+         */
+        function renderMealLog() {
+            logCountBadge.textContent = formatItemCountSr(mealLog.length);
+
+            const totals = {
+                kcal: 0,
+                protein: 0,
+                carbs: 0,
+                sugar: 0,
+                fat: 0,
+                fiber: 0
+            };
+
+            if (mealLog.length === 0) {
+                emptyLogState.classList.remove('hidden');
+                logTableWrapper.classList.add('hidden');
+                logTableBody.innerHTML = '';
+                updateSummaryCards(totals);
+                return;
+            }
+
+            emptyLogState.classList.add('hidden');
+            logTableWrapper.classList.remove('hidden');
+
+            logTableBody.innerHTML = mealLog.map(entry => {
+                const ratio = entry.grams / 100;
+                const kcal = entry.per100.kcal * ratio;
+                const protein = entry.per100.protein * ratio;
+                const carbs = entry.per100.carbs * ratio;
+                const sugar = entry.per100.sugar * ratio;
+                const fat = entry.per100.fat * ratio;
+                const fiber = entry.per100.fiber * ratio;
+
+                totals.kcal += kcal;
+                totals.protein += protein;
+                totals.carbs += carbs;
+                totals.sugar += sugar;
+                totals.fat += fat;
+                totals.fiber += fiber;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(entry.name)}</div>
+                            <div class="text-[11px] font-medium text-slate-400">${escapeHtml(entry.category)}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <input
+                                type="number"
+                                min="1"
+                                max="5000"
+                                step="1"
+                                value="${entry.grams}"
+                                data-entry-id="${escapeHtml(entry.entryId)}"
+                                aria-label="Gramaža za ${escapeHtml(entry.name)}"
+                                class="log-weight-input w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            />
+                        </td>
+                        <td class="py-3 px-3 text-right font-extrabold text-slate-900 text-xs sm:text-sm">${Math.round(kcal)} kcal</td>
+                        <td class="py-3 px-3 text-right font-extrabold text-emerald-700 text-xs sm:text-sm">${protein.toFixed(1)}g</td>
+                        <td class="py-3 px-3 text-right font-semibold text-slate-700 text-xs sm:text-sm">${carbs.toFixed(1)}g</td>
+                        <td class="py-3 px-3 text-right font-medium text-slate-500 text-xs sm:text-sm">${sugar.toFixed(1)}g</td>
+                        <td class="py-3 px-3 text-right font-semibold text-slate-700 text-xs sm:text-sm">${fat.toFixed(1)}g</td>
+                        <td class="py-3 px-3 text-right font-medium text-slate-500 text-xs sm:text-sm">${fiber.toFixed(1)}g</td>
+                        <td class="py-3 px-4 text-center">
+                            <button
+                                type="button"
+                                data-entry-id="${escapeHtml(entry.entryId)}"
+                                aria-label="Ukloni ${escapeHtml(entry.name)}"
+                                class="delete-log-btn w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center transition cursor-pointer"
+                            >
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateSummaryCards(totals);
+        }
+
+        /**
+         * Custom Food Modal helpers
+         */
+        function openCustomModal() {
+            customFoodForm.reset();
+            customSugarInput.value = '0';
+            customFiberInput.value = '0';
+            customDairyWarning.classList.add('hidden');
+            customFoodModal.classList.remove('hidden');
+            setTimeout(() => customNameInput.focus(), 50);
+        }
+
+        function closeCustomModal() {
+            customFoodModal.classList.add('hidden');
+        }
+
+        /**
+         * Initialize application and wire up all UI event listeners
+         */
+        function initApp() {
+            loadStorage();
+            refreshAllFoods();
+            renderCategoryDropdown();
+
+            if (allFoods.length > 0) {
+                selectFood(allFoods[0]);
+            }
+
+            renderMealLog();
+
+            // 1. Category Dropdown Button & Selection
+            categoryDropdownBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = categoryDropdownMenu.classList.contains('hidden');
+                if (isHidden) {
+                    openCategoryDropdown();
+                } else {
+                    closeCategoryDropdown();
+                }
+            });
+
             categoryDropdownMenu.addEventListener('click', (e) => {
                 const optionBtn = e.target.closest('.category-option-btn');
                 if (!optionBtn) return;
-                const val = optionBtn.getAttribute('data-category-value');
-                categorySelect.value = val;
+
+                const newCat = optionBtn.dataset.categoryValue;
+                categorySelect.value = newCat;
                 renderCategoryDropdown();
                 closeCategoryDropdown();
+
+                // Automatically select first available food in chosen category
+                const matchingFoods = newCat === 'ALL'
+                    ? allFoods
+                    : allFoods.filter(f => f.category === newCat);
+
+                if (matchingFoods.length > 0) {
+                    selectFood(matchingFoods[0]);
+                }
                 openFoodDropdown();
             });
 
@@ -790,14 +1243,15 @@
             foodDropdownList.addEventListener('click', (e) => {
                 const optionBtn = e.target.closest('.food-option-btn');
                 if (!optionBtn) return;
-                const foodId = optionBtn.getAttribute('data-food-id');
-                const found = allFoods.find(f => f.id === foodId);
-                if (found) {
-                    selectFood(found);
+
+                const chosenId = optionBtn.dataset.foodId;
+                const chosenFood = allFoods.find(f => f.id === chosenId);
+                if (chosenFood) {
+                    selectFood(chosenFood);
                 }
             });
 
-            // Close dropdowns when clicking outside
+            // Close dropdowns when clicking outside or pressing Escape
             document.addEventListener('click', (e) => {
                 if (!categoryDropdownWrapper.contains(e.target)) {
                     closeCategoryDropdown();
@@ -807,7 +1261,6 @@
                 }
             });
 
-            // Close dropdowns & modals on Escape key
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeCategoryDropdown();
@@ -817,14 +1270,14 @@
                 }
             });
 
-            // 3. Gram Weight Input & Quick Buttons
+            // 3. Gram Weight Input & Quick Increment Buttons
             weightInput.addEventListener('input', updateLivePortionPreview);
 
             quickGramBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const addAmount = parseFloat(btn.getAttribute('data-add-grams')) || 0;
-                    const current = parseFloat(weightInput.value) || 0;
-                    weightInput.value = Math.min(5000, Math.round(current + addAmount));
+                    const addAmount = parseFloat(btn.dataset.addGrams) || 0;
+                    const currentVal = parseFloat(weightInput.value) || 0;
+                    weightInput.value = Math.min(5000, Math.round(currentVal + addAmount));
                     updateLivePortionPreview();
                 });
             });
@@ -832,22 +1285,21 @@
             // 4. Add Food to Diary Button
             addFoodBtn.addEventListener('click', addFoodToLog);
 
-            // 5. Meal Log Inline Weight Edits & Delete Row
+            // 5. Meal Diary Inline Edit & Row Delete Delegation
             logTableBody.addEventListener('change', (e) => {
-                const input = e.target.closest('.log-weight-input');
-                if (!input) return;
-                const entryId = input.getAttribute('data-entry-id');
-                updateLogEntryWeight(entryId, input.value);
+                if (e.target.classList.contains('log-weight-input')) {
+                    updateLogEntryWeight(e.target.dataset.entryId, e.target.value);
+                }
             });
 
             logTableBody.addEventListener('click', (e) => {
                 const deleteBtn = e.target.closest('.delete-log-btn');
-                if (!deleteBtn) return;
-                const entryId = deleteBtn.getAttribute('data-entry-id');
-                removeLogEntry(entryId);
+                if (deleteBtn) {
+                    removeLogEntry(deleteBtn.dataset.entryId);
+                }
             });
 
-            // 6. Reset Diary Modal & Controls
+            // 6. Reset Log Confirmation Modal
             resetLogBtn.addEventListener('click', () => {
                 if (mealLog.length === 0) {
                     showToast('Dnevnik obroka je već prazan.', 'info');
@@ -868,56 +1320,40 @@
                 showToast('Ceo dnevnik obroka je obrisan.', 'info');
             });
 
-            resetConfirmModal.addEventListener('click', (e) => {
-                if (e.target === resetConfirmModal) {
-                    resetConfirmModal.classList.add('hidden');
-                }
-            });
-
-            // 7. Custom Dairy-Free Food Modal & Form
+            // 7. Custom Dairy-Free Food Modal
             toggleCustomModalBtn.addEventListener('click', openCustomModal);
             closeCustomModalBtn.addEventListener('click', closeCustomModal);
             cancelCustomModalBtn.addEventListener('click', closeCustomModal);
 
-            customFoodModal.addEventListener('click', (e) => {
-                if (e.target === customFoodModal) {
-                    closeCustomModal();
+            customNameInput.addEventListener('input', () => {
+                if (containsDairy(customNameInput.value)) {
+                    customDairyWarning.classList.remove('hidden');
+                } else {
+                    customDairyWarning.classList.add('hidden');
                 }
             });
 
             customFoodForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const name = customNameInput.value.trim();
-                const kcal = parseFloat(customKcalInput.value);
-                const protein = parseFloat(customProteinInput.value);
-                const carbs = parseFloat(customCarbsInput.value);
-                const sugar = parseFloat(customSugarInput.value) || 0;
-                const fat = parseFloat(customFatInput.value);
-                const fiber = parseFloat(customFiberInput.value) || 0;
-
-                if (!name) {
-                    showToast('Unesite naziv namirnice.', 'warning');
-                    return;
-                }
+                if (!name) return;
 
                 if (containsDairy(name)) {
                     customDairyWarning.classList.remove('hidden');
-                    showToast('Mlečni proizvodi nisu dozvoljeni u bazi.', 'error');
+                    showToast('Mlečni proizvodi nisu dozvoljeni u PureFuel aplikaciji.', 'error');
                     return;
                 }
 
-                customDairyWarning.classList.add('hidden');
-
                 const newFood = {
-                    id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                    name,
+                    id: 'custom-' + Date.now(),
+                    name: name,
                     category: 'Prilagođene namirnice',
-                    kcal: Math.max(0, kcal),
-                    protein: Math.max(0, protein),
-                    carbs: Math.max(0, carbs),
-                    sugar: Math.max(0, sugar),
-                    fat: Math.max(0, fat),
-                    fiber: Math.max(0, fiber)
+                    kcal: parseFloat(customKcalInput.value) || 0,
+                    protein: parseFloat(customProteinInput.value) || 0,
+                    carbs: parseFloat(customCarbsInput.value) || 0,
+                    sugar: parseFloat(customSugarInput.value) || 0,
+                    fat: parseFloat(customFatInput.value) || 0,
+                    fiber: parseFloat(customFiberInput.value) || 0
                 };
 
                 customFoods.push(newFood);
@@ -928,12 +1364,16 @@
                 renderCategoryDropdown();
                 selectFood(newFood);
                 closeCustomModal();
-                showToast(`Sačuvana namirnica: "${newFood.name}".`, 'success');
+                showToast(`Sačuvana prilagođena namirnica: ${newFood.name}`, 'success');
             });
         }
 
-        // Start application on window load
-        window.addEventListener('DOMContentLoaded', initApp);
+        // Start application once DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
