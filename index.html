@@ -100,7 +100,7 @@
                             </span>
                             <span class="min-w-0">
                                 <span id="category-selected-title" class="block text-sm font-bold text-slate-800 truncate">Sve kategorije (bez mlečnih proizvoda)</span>
-                                <span id="category-selected-count" class="block text-[11px] font-medium text-slate-400">50 dostupnih namirnica</span>
+                                <span id="category-selected-count" class="block text-[11px] font-medium text-slate-400">72 dostupnih namirnica</span>
                             </span>
                         </span>
                         <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 transition-transform duration-200" id="category-chevron-wrap">
@@ -543,6 +543,9 @@
             { id: 'ground-beef-95', name: 'Mlevena junetina (95/5, termički obrađena)', category: 'Meso i živina', kcal: 171, protein: 27.5, carbs: 0.0, sugar: 0.0, fat: 6.0, fiber: 0.0 },
             { id: 'sirloin-steak', name: 'Juneći ramstek / biftek (grilovani)', category: 'Meso i živina', kcal: 183, protein: 27.4, carbs: 0.0, sugar: 0.0, fat: 7.5, fiber: 0.0 },
             { id: 'pork-tenderloin', name: 'Svinjski file / ribić (pečeni)', category: 'Meso i živina', kcal: 143, protein: 26.2, carbs: 0.0, sugar: 0.0, fat: 3.5, fiber: 0.0 },
+            { id: 'pork-loin', name: 'Svinjski kare (pečeni / grilovani)', category: 'Meso i živina', kcal: 196, protein: 27.3, carbs: 0.0, sugar: 0.0, fat: 8.8, fiber: 0.0 },
+            { id: 'pork-shoulder', name: 'Svinjska plećka (pečena)', category: 'Meso i živina', kcal: 232, protein: 25.4, carbs: 0.0, sugar: 0.0, fat: 13.7, fiber: 0.0 },
+            { id: 'pecenica', name: 'Pečenica (sušena svinjska pečenica)', category: 'Meso i živina', kcal: 215, protein: 28.0, carbs: 0.5, sugar: 0.2, fat: 11.0, fiber: 0.0 },
             { id: 'virsle-poultry', name: 'Viršle (pileće / ćureće, bez mleka)', category: 'Meso i živina', kcal: 230, protein: 12.5, carbs: 2.5, sugar: 1.0, fat: 18.8, fiber: 0.0 },
 
             // Riba i morski plodovi
@@ -550,7 +553,6 @@
             { id: 'tuna-water', name: 'Tuna u sopstvenom soku (oceđena)', category: 'Riba i morski plodovi', kcal: 116, protein: 25.5, carbs: 0.0, sugar: 0.0, fat: 0.8, fiber: 0.0 },
             { id: 'cod-cooked', name: 'Bakalar / oslić (filet, kuvani ili pečeni)', category: 'Riba i morski plodovi', kcal: 105, protein: 22.8, carbs: 0.0, sugar: 0.0, fat: 0.9, fiber: 0.0 },
             { id: 'shrimp-cooked', name: 'Gambori / kozice (kuvani)', category: 'Riba i morski plodovi', kcal: 99, protein: 24.0, carbs: 0.2, sugar: 0.0, fat: 0.3, fiber: 0.0 },
-            { id: 'tilapia-cooked', name: 'Tilapija (filet, pečeni)', category: 'Riba i morski plodovi', kcal: 128, protein: 26.2, carbs: 0.0, sugar: 0.0, fat: 2.7, fiber: 0.0 },
             { id: 'sardines-water', name: 'Sardine u sopstvenom soku', category: 'Riba i morski plodovi', kcal: 185, protein: 24.6, carbs: 0.0, sugar: 0.0, fat: 9.5, fiber: 0.0 },
 
             // Jaja i belanca
@@ -559,18 +561,14 @@
 
             // Biljni proteini
             { id: 'firm-tofu', name: 'Tofu (čvrsti)', category: 'Biljni proteini', kcal: 144, protein: 17.3, carbs: 2.8, sugar: 0.6, fat: 8.7, fiber: 2.3 },
-            { id: 'tempeh', name: 'Tempeh (termički obrađen)', category: 'Biljni proteini', kcal: 192, protein: 20.3, carbs: 7.6, sugar: 0.0, fat: 10.8, fiber: 4.5 },
+            { id: 'soy-milk-unsweetened', name: 'Sojino mleko (nezaslađeno)', category: 'Biljni proteini', kcal: 33, protein: 3.3, carbs: 1.6, sugar: 0.7, fat: 1.8, fiber: 0.6 },
             { id: 'edamame', name: 'Edamame (oljušteni, kuvani)', category: 'Biljni proteini', kcal: 121, protein: 11.9, carbs: 8.9, sugar: 2.2, fat: 5.2, fiber: 5.2 },
             { id: 'lentils-cooked', name: 'Sočivo (kuvano, oceđeno)', category: 'Biljni proteini', kcal: 116, protein: 9.0, carbs: 20.1, sugar: 1.8, fat: 0.4, fiber: 7.9 },
             { id: 'chickpeas-cooked', name: 'Leblebija (kuvana)', category: 'Biljni proteini', kcal: 164, protein: 8.9, carbs: 27.4, sugar: 4.8, fat: 2.6, fiber: 7.6 },
             { id: 'black-beans', name: 'Crni pasulj (kuvani)', category: 'Biljni proteini', kcal: 132, protein: 8.9, carbs: 23.7, sugar: 0.3, fat: 0.5, fiber: 8.7 },
-            { id: 'seitan', name: 'Sejtan (pšenični gluten)', category: 'Biljni proteini', kcal: 148, protein: 28.0, carbs: 5.5, sugar: 1.0, fat: 1.5, fiber: 1.2 },
 
             // Proteinski izolati (bez mleka)
-            { id: 'pea-protein', name: 'Izolat proteina graška (prah)', category: 'Proteinski izolati (bez mleka)', kcal: 375, protein: 80.0, carbs: 3.0, sugar: 0.5, fat: 5.0, fiber: 1.5 },
-            { id: 'soy-protein', name: 'Izolat sojinog proteina (prah)', category: 'Proteinski izolati (bez mleka)', kcal: 338, protein: 88.3, carbs: 0.0, sugar: 0.0, fat: 3.4, fiber: 2.0 },
-            { id: 'rice-protein', name: 'Protein pirinča (prah)', category: 'Proteinski izolati (bez mleka)', kcal: 380, protein: 80.0, carbs: 6.0, sugar: 0.5, fat: 3.5, fiber: 3.0 },
-            { id: 'hemp-protein', name: 'Protein konoplje (prah)', category: 'Proteinski izolati (bez mleka)', kcal: 360, protein: 50.0, carbs: 16.0, sugar: 2.5, fat: 11.0, fiber: 14.0 },
+            { id: 'extrifit-beef-protein', name: 'Extrifit PeptiBeef (goveđi protein izolat, prah)', category: 'Proteinski izolati (bez mleka)', kcal: 389, protein: 88.0, carbs: 1.8, sugar: 0.4, fat: 2.7, fiber: 2.5 },
 
             // Složeni ugljeni hidrati
             { id: 'white-rice', name: 'Beli pirinač (kuvani)', category: 'Složeni ugljeni hidrati', kcal: 130, protein: 2.7, carbs: 28.2, sugar: 0.1, fat: 0.3, fiber: 0.4 },
@@ -581,25 +579,51 @@
             { id: 'whole-wheat-pasta', name: 'Integralna testenina (kuvana)', category: 'Složeni ugljeni hidrati', kcal: 124, protein: 5.3, carbs: 26.5, sugar: 0.8, fat: 0.5, fiber: 3.9 },
             { id: 'ezekiel-bread', name: 'Hleb od proklijalih žitarica (Ezekiel)', category: 'Složeni ugljeni hidrati', kcal: 235, protein: 11.8, carbs: 44.1, sugar: 0.0, fat: 1.5, fiber: 8.8 },
             { id: 'rice-cakes', name: 'Pirinčane galete (integralne)', category: 'Složeni ugljeni hidrati', kcal: 387, protein: 8.2, carbs: 81.5, sugar: 0.8, fat: 2.8, fiber: 4.2 },
+            { id: 'majestic-raw-bar-cocoa', name: 'Majestic Raw Bar — Kakao zrno (bez mleka)', category: 'Složeni ugljeni hidrati', kcal: 334, protein: 5.8, carbs: 65.0, sugar: 45.0, fat: 5.8, fiber: 14.0 },
+            { id: 'majestic-raw-bar-cashew-mango', name: 'Majestic Raw Bar — Indijski orah i mango (bez mleka)', category: 'Složeni ugljeni hidrati', kcal: 380, protein: 5.0, carbs: 51.0, sugar: 39.0, fat: 15.0, fiber: 8.5 },
+            { id: 'majestic-raw-bar-raspberry', name: 'Majestic Raw Bar — Malina (bez mleka)', category: 'Složeni ugljeni hidrati', kcal: 401, protein: 3.2, carbs: 46.0, sugar: 39.0, fat: 20.0, fiber: 10.0 },
 
             // Zdrave masti
+            { id: 'almond-milk-unsweetened', name: 'Bademovo mleko (nezaslađeno)', category: 'Zdrave masti', kcal: 15, protein: 0.6, carbs: 0.6, sugar: 0.0, fat: 1.2, fiber: 0.3 },
             { id: 'avocado', name: 'Avokado (sveži)', category: 'Zdrave masti', kcal: 160, protein: 2.0, carbs: 8.5, sugar: 0.7, fat: 14.7, fiber: 6.7 },
             { id: 'almonds', name: 'Bademi (sirovi ili pečeni)', category: 'Zdrave masti', kcal: 579, protein: 21.2, carbs: 21.6, sugar: 4.4, fat: 49.9, fiber: 12.5 },
+            { id: 'cashews', name: 'Indijski orah (sirovi ili pečeni)', category: 'Zdrave masti', kcal: 553, protein: 18.2, carbs: 30.2, sugar: 5.9, fat: 43.9, fiber: 3.3 },
+            { id: 'hazelnuts', name: 'Lešnik (jezgro)', category: 'Zdrave masti', kcal: 628, protein: 15.0, carbs: 16.7, sugar: 4.3, fat: 60.8, fiber: 9.7 },
+            { id: 'pistachios', name: 'Pistaći (oljušteni)', category: 'Zdrave masti', kcal: 560, protein: 20.2, carbs: 27.2, sugar: 7.7, fat: 45.3, fiber: 10.6 },
+            { id: 'brazil-nuts', name: 'Brazilski orah', category: 'Zdrave masti', kcal: 659, protein: 14.3, carbs: 11.7, sugar: 2.3, fat: 67.1, fiber: 7.5 },
+            { id: 'pecans', name: 'Pekan orah', category: 'Zdrave masti', kcal: 691, protein: 9.2, carbs: 13.9, sugar: 4.0, fat: 72.0, fiber: 9.6 },
+            { id: 'macadamia', name: 'Makadamija orah', category: 'Zdrave masti', kcal: 718, protein: 7.9, carbs: 13.8, sugar: 4.6, fat: 75.8, fiber: 8.6 },
             { id: 'peanut-butter', name: 'Kikiriki puter (100% kikiriki)', category: 'Zdrave masti', kcal: 588, protein: 25.1, carbs: 20.0, sugar: 9.2, fat: 50.4, fiber: 6.0 },
             { id: 'chia-seeds', name: 'Čia semenke', category: 'Zdrave masti', kcal: 486, protein: 16.5, carbs: 42.1, sugar: 0.0, fat: 30.7, fiber: 34.4 },
+            { id: 'coconut-oil', name: 'Kokosovo ulje (devičansko)', category: 'Zdrave masti', kcal: 862, protein: 0.0, carbs: 0.0, sugar: 0.0, fat: 100.0, fiber: 0.0 },
             { id: 'olive-oil', name: 'Maslinovo ulje (ekstra devičansko)', category: 'Zdrave masti', kcal: 884, protein: 0.0, carbs: 0.0, sugar: 0.0, fat: 100.0, fiber: 0.0 },
             { id: 'walnuts', name: 'Orasi (jezgro)', category: 'Zdrave masti', kcal: 654, protein: 15.2, carbs: 13.7, sugar: 2.6, fat: 65.2, fiber: 6.7 },
 
-            // Povrće i voće za trening
-            { id: 'broccoli', name: 'Brokoli (kuvani na pari)', category: 'Povrće i voće za trening', kcal: 35, protein: 2.4, carbs: 7.2, sugar: 1.4, fat: 0.4, fiber: 3.3 },
-            { id: 'spinach', name: 'Spanać (sveži ili bareni)', category: 'Povrće i voće za trening', kcal: 23, protein: 2.9, carbs: 3.6, sugar: 0.4, fat: 0.4, fiber: 2.2 },
-            { id: 'asparagus', name: 'Špargla (kuvana)', category: 'Povrće i voće za trening', kcal: 22, protein: 2.4, carbs: 4.1, sugar: 1.3, fat: 0.2, fiber: 2.0 },
-            { id: 'banana', name: 'Banana (zrela)', category: 'Povrće i voće za trening', kcal: 89, protein: 1.1, carbs: 22.8, sugar: 12.2, fat: 0.3, fiber: 2.6 },
-            { id: 'blueberries', name: 'Borovnice (sveže)', category: 'Povrće i voće za trening', kcal: 57, protein: 0.7, carbs: 14.5, sugar: 10.0, fat: 0.3, fiber: 2.4 },
-            { id: 'mandarin', name: 'Mandarina (sveža)', category: 'Povrće i voće za trening', kcal: 53, protein: 0.8, carbs: 13.3, sugar: 10.6, fat: 0.3, fiber: 1.8 },
-            { id: 'grapes', name: 'Grožđe (sveže)', category: 'Povrće i voće za trening', kcal: 69, protein: 0.7, carbs: 18.1, sugar: 15.5, fat: 0.2, fiber: 0.9 },
-            { id: 'lemon', name: 'Limun (sveži, oljušteni)', category: 'Povrće i voće za trening', kcal: 29, protein: 1.1, carbs: 9.3, sugar: 2.5, fat: 0.3, fiber: 2.8 },
-            { id: 'dates', name: 'Urme (suve, bez koštice)', category: 'Povrće i voće za trening', kcal: 277, protein: 1.8, carbs: 75.0, sugar: 66.5, fat: 0.2, fiber: 6.7 }
+            // Povrće
+            { id: 'broccoli', name: 'Brokoli (kuvani na pari)', category: 'Povrće', kcal: 35, protein: 2.4, carbs: 7.2, sugar: 1.4, fat: 0.4, fiber: 3.3 },
+            { id: 'spinach', name: 'Spanać (sveži ili bareni)', category: 'Povrće', kcal: 23, protein: 2.9, carbs: 3.6, sugar: 0.4, fat: 0.4, fiber: 2.2 },
+            { id: 'asparagus', name: 'Špargla (kuvana)', category: 'Povrće', kcal: 22, protein: 2.4, carbs: 4.1, sugar: 1.3, fat: 0.2, fiber: 2.0 },
+            { id: 'paprika', name: 'Paprika (sveža ili pečena)', category: 'Povrće', kcal: 31, protein: 1.0, carbs: 6.0, sugar: 4.2, fat: 0.3, fiber: 2.1 },
+            { id: 'cabbage', name: 'Kupus (sveži ili bareni)', category: 'Povrće', kcal: 25, protein: 1.3, carbs: 5.8, sugar: 3.2, fat: 0.1, fiber: 2.5 },
+            { id: 'carrots', name: 'Šargarepa (sveža ili kuvana)', category: 'Povrće', kcal: 41, protein: 0.9, carbs: 9.6, sugar: 4.7, fat: 0.2, fiber: 2.8 },
+            { id: 'green-peas', name: 'Grašak (kuvani)', category: 'Povrće', kcal: 84, protein: 5.4, carbs: 15.6, sugar: 5.9, fat: 0.2, fiber: 5.5 },
+            { id: 'green-beans', name: 'Zelena boranija (kuvana)', category: 'Povrće', kcal: 35, protein: 1.9, carbs: 7.9, sugar: 3.6, fat: 0.3, fiber: 3.2 },
+            { id: 'soup-with-noodles', name: 'Pileća / povrćna supa sa rezancima', category: 'Povrće', kcal: 36, protein: 1.6, carbs: 4.8, sugar: 0.6, fat: 1.1, fiber: 0.4 },
+            { id: 'soup-no-noodles', name: 'Bistra supa (bez rezanaca)', category: 'Povrće', kcal: 15, protein: 1.2, carbs: 1.1, sugar: 0.4, fat: 0.6, fiber: 0.2 },
+            { id: 'soy-sauce', name: 'Soja sos (klasični)', category: 'Povrće', kcal: 53, protein: 8.1, carbs: 4.9, sugar: 0.4, fat: 0.6, fiber: 0.8 },
+            { id: 'onion', name: 'Crni luk (sveži ili dinstani)', category: 'Povrće', kcal: 40, protein: 1.1, carbs: 9.3, sugar: 4.2, fat: 0.1, fiber: 1.7 },
+            { id: 'garlic', name: 'Beli luk (sveži)', category: 'Povrće', kcal: 149, protein: 6.4, carbs: 33.1, sugar: 1.0, fat: 0.5, fiber: 2.1 },
+            { id: 'celery', name: 'Celer (stabljika, sveži)', category: 'Povrće', kcal: 14, protein: 0.7, carbs: 3.0, sugar: 1.3, fat: 0.2, fiber: 1.6 },
+
+            // Voće
+            { id: 'apple', name: 'Jabuka (sveža)', category: 'Voće', kcal: 52, protein: 0.3, carbs: 13.8, sugar: 10.4, fat: 0.2, fiber: 2.4 },
+            { id: 'banana', name: 'Banana (zrela)', category: 'Voće', kcal: 89, protein: 1.1, carbs: 22.8, sugar: 12.2, fat: 0.3, fiber: 2.6 },
+            { id: 'blueberries', name: 'Borovnice (sveže)', category: 'Voće', kcal: 57, protein: 0.7, carbs: 14.5, sugar: 10.0, fat: 0.3, fiber: 2.4 },
+            { id: 'mandarin', name: 'Mandarina (sveža)', category: 'Voće', kcal: 53, protein: 0.8, carbs: 13.3, sugar: 10.6, fat: 0.3, fiber: 1.8 },
+            { id: 'grapes', name: 'Grožđe (sveže)', category: 'Voće', kcal: 69, protein: 0.7, carbs: 18.1, sugar: 15.5, fat: 0.2, fiber: 0.9 },
+            { id: 'lemon', name: 'Limun (sveži, oljušteni)', category: 'Voće', kcal: 29, protein: 1.1, carbs: 9.3, sugar: 2.5, fat: 0.3, fiber: 2.8 },
+            { id: 'dates', name: 'Urme (suve, bez koštice)', category: 'Voće', kcal: 277, protein: 1.8, carbs: 75.0, sugar: 66.5, fat: 0.2, fiber: 6.7 },
+            { id: 'persimmon', name: 'Kaki voće (sveže)', category: 'Voće', kcal: 70, protein: 0.6, carbs: 18.6, sugar: 12.5, fat: 0.2, fiber: 3.6 }
         ];
 
         // Zabranjeni termini za mlečne proizvode (srpski i engleski) radi očuvanja 100% dairy-free baze
@@ -622,7 +646,8 @@
             { value: 'Proteinski izolati (bez mleka)', label: 'Proteinski izolati (bez mleka)', icon: 'fa-bolt', bg: 'bg-violet-100', text: 'text-violet-700' },
             { value: 'Složeni ugljeni hidrati', label: 'Složeni ugljeni hidrati', icon: 'fa-wheat-awn', bg: 'bg-orange-100', text: 'text-orange-700' },
             { value: 'Zdrave masti', label: 'Zdrave masti', icon: 'fa-droplet', bg: 'bg-indigo-100', text: 'text-indigo-700' },
-            { value: 'Povrće i voće za trening', label: 'Povrće i voće za trening', icon: 'fa-apple-whole', bg: 'bg-teal-100', text: 'text-teal-700' },
+            { value: 'Povrće', label: 'Povrće', icon: 'fa-carrot', bg: 'bg-teal-100', text: 'text-teal-700' },
+            { value: 'Voće', label: 'Voće', icon: 'fa-apple-whole', bg: 'bg-pink-100', text: 'text-pink-700' },
             { value: 'Prilagođene namirnice', label: 'Prilagođene namirnice', icon: 'fa-sliders', bg: 'bg-slate-200', text: 'text-slate-700' }
         ];
 
@@ -976,10 +1001,13 @@
         }
 
         /**
-         * Check if text contains banned dairy keywords
+         * Check if text contains banned dairy keywords (allowing plant-based milks)
          */
         function containsDairy(text) {
-            const normalized = String(text).toLowerCase().trim();
+            const normalized = String(text)
+                .toLowerCase()
+                .trim()
+                .replace(/\b(bademovo|sojino|ovseno|kokosovo|pirinčano|pirincano|lešnikovo|lesnikovo|almond|soy|oat|coconut|rice|hazelnut)\s+(mleko|milk)\b/g, '');
             return DAIRY_KEYWORDS.some(keyword => normalized.includes(keyword));
         }
 
